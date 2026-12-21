@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Stempelapp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stempeln">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#dfe3e8;--ac:#1d4ed8;--ok:#15803d;--wa:#b45309;--rd:#b91c1c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2027;--tx:#eef1f5;--mu:#9aa4b2;--bd:#2c333d;--ac:#6ea0ff;--ok:#4ade80;--wa:#fbbf24;--rd:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1b2027;--tx:#eef1f5;--mu:#9aa4b2;--bd:#2c333d;--ac:#6ea0ff;--ok:#4ade80;--wa:#fbbf24;--rd:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.st{font-size:14px;color:var(--mu)}
+.big{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.cat{min-height:84px;border-radius:14px;border:2px solid var(--bd);background:var(--card);font-weight:600;font-size:17px;padding:10px}
+.cat.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.cat.wide{grid-column:span 2}
+.stop{width:100%;margin-top:10px;min-height:52px;border-radius:12px;border:0;background:var(--rd);color:#fff;font-weight:700;font-size:17px}
+.stop:disabled{opacity:.35}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:15px}
+.row:first-child{border-top:0}
+.row b{font-weight:600}
+.d{font-size:13px;color:var(--mu);margin:12px 0 2px}
+.x{border:0;background:none;color:var(--rd);font-size:18px;padding:0 6px}
+.sm{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:10px 14px;font-size:14px}
+input[type=number]{width:100%;font:inherit;font-size:24px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+textarea{width:100%;height:120px;font:12px monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#ov.show{display:flex}
+#ov .card{width:100%;max-width:420px;margin:0}
+.btns{display:flex;gap:10px;margin-top:12px}
+.btns button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--card);font-weight:600}
+.btns .pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sp{font-size:22px;font-weight:700;margin:4px 0}.sp.y{color:var(--ok)}.sp.n{color:var(--wa)}input.s{width:110px;font-size:16px;padding:6px 8px}
+.s2{width:100%;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.pb{width:100%;background:var(--ac);color:#fff;border:0;border-radius:12px;min-height:48px;font-weight:600;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Stempelapp</h1>
+<div class="card">
+  <div class="st" id="lbl">Nicht gestempelt</div>
+  <div class="big" id="clk">00:00:00</div>
+  <div class="st" id="km"></div>
+</div>
+<div class="grid" id="cats"></div>
+<button class="stop" id="stop">Stempeln beenden</button>
+
+<div class="card" style="margin-top:12px">
+  <div class="st">Spesen heute</div>
+  <div class="sp" id="spt">–</div>
+  <div class="st" id="spd"></div>
+  <div style="margin-top:10px"><label class="st" for="man">Entfernung von Vechta manuell (km), falls kein GPS</label><br><input type="number" class="s" id="man" min="0" step="1" inputmode="numeric"></div>
+  <div style="margin-top:10px"><button class="sm" id="home">Aktuellen Standort als Heimat setzen</button> <button class="sm" id="hr">Heimat zurücksetzen</button></div>
+  <div class="st" id="hm" style="margin-top:6px"></div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <b>Heute</b>
+  <div id="tot" style="margin-top:6px"></div>
+</div>
+<div class="card">
+  <b>Nachtragen</b>
+  <div style="display:grid;gap:8px;margin-top:8px">
+    <select id="ncat" class="s2" aria-label="Tätigkeit"></select>
+    <input type="date" id="ndate" class="s2" aria-label="Datum">
+    <div style="display:flex;gap:8px"><input type="time" id="nfrom" class="s2" aria-label="Beginn"><input type="time" id="nto" class="s2" aria-label="Ende"></div>
+    <input type="number" id="nkm" class="s2" min="0" step="0.1" inputmode="decimal" placeholder="Gefahrene km (bei Reise)">
+    <input type="number" id="ndist" class="s2" min="0" step="1" inputmode="numeric" placeholder="Entfernung von Vechta in km (optional)">
+    <button class="pb" id="nadd">Eintrag speichern</button>
+    <div class="st" id="nmsg"></div>
+  </div>
+</div>
+<div class="card">
+  <b>Protokoll</b>
+  <div id="log"></div>
+</div>
+<div class="card">
+  <button class="sm" id="exp">CSV kopieren</button>
+  <button class="sm" id="clr">Alles löschen</button>
+  <textarea id="csv" style="display:none;margin-top:10px" readonly></textarea>
+  <p class="st" style="margin-bottom:0">Daten bleiben nur auf diesem Gerät. Für die Kilometer-Aufzeichnung muss die App während der Fahrt geöffnet und der Standort erlaubt sein.</p>
+</div>
+</main>
+
+<div id="ov"><div class="card">
+  <b>Reise beenden</b>
+  <p class="st" id="ovt"></p>
+  <label class="st" for="kmi">Gefahrene Strecke (km), bei Bedarf korrigieren</label>
+  <input type="number" id="kmi" min="0" step="0.1" inputmode="decimal">
+  <div class="btns"><button id="ovc">Abbrechen</button><button class="pri" id="ovs">Speichern</button></div>
+</div></div>
+
+<script>
+var CATS=["Betriebsausstattung","Arbeitsvorbereitung","Reise","Service","Pause"];
+var S={active:null,entries:[],home:{lat:52.7306,lon:8.2886},manual:{}};var HOME0={lat:52.7306,lon:8.2886};
+function load(){try{var r=localStorage.getItem("stempel_v1");if(r){var o=JSON.parse(r);for(var k in o)S[k]=o[k]}}catch(e){}}
+function save(){try{localStorage.setItem("stempel_v1",JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function p2(n){return (n<10?"0":"")+n}
+function dur(ms){var s=Math.floor(ms/1000);return p2(Math.floor(s/3600))+":"+p2(Math.floor(s%3600/60))+":"+p2(s%60)}
+function dstr(t){var d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function hm(t){var d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())}
+function fkm(x){return (Math.round(x*10)/10).toFixed(1).replace(".",",")}
+
+var watchId=null,gpsMsg="";
+function startGps(){
+  if(watchId!==null||!navigator.geolocation){if(!navigator.geolocation)gpsMsg="GPS nicht verfügbar – km bitte manuell eintragen";return}
+  watchId=navigator.geolocation.watchPosition(function(pos){
+    var a=S.active;if(!a||a.cat==="Pause")return;
+    var c=pos.coords;gpsMsg="GPS aktiv (±"+Math.round(c.accuracy)+" m)";
+    if(c.accuracy>50)return;
+    var dh=hav(S.home.lat,S.home.lon,c.latitude,c.longitude)/1000;
+    if(dh>(a.maxDist||0))a.maxDist=dh;
+    if(a.cat!=="Reise"){save();draw();return}
+    if(a.last){
+      var d=hav(a.last.lat,a.last.lon,c.latitude,c.longitude);
+      var dt=(pos.timestamp-a.last.t)/1000;
+      if(d<15)return;
+      if(dt>0&&d/dt>70){a.last={lat:c.latitude,lon:c.longitude,t:pos.timestamp};return}
+      a.km=(a.km||0)+d/1000;
+    }
+    a.last={lat:c.latitude,lon:c.longitude,t:pos.timestamp};
+    save();draw();
+  },function(){gpsMsg="Standort nicht erlaubt – km bitte manuell eintragen"},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+}
+function stopGps(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}gpsMsg=""}
+function hav(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;
+  var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);
+  return 2*R*Math.asin(Math.sqrt(h))}
+
+function spInfo(day){
+  var w=0,m=S.manual[day]||0;
+  S.entries.forEach(function(e){if(dstr(e.start)===day){if(e.cat!=="Pause")w+=e.end-e.start;if((e.dist||0)>m)m=e.dist}});
+  var a=S.active;
+  if(a&&dstr(a.start)===day&&a.cat!=="Pause"){w+=Date.now()-a.start;if((a.maxDist||0)>m)m=a.maxDist}
+  return {w:w,m:m,ok:w>=28800000&&m>30};
+}
+function begin(cat){
+  S.active={cat:cat,start:Date.now(),km:0,last:null};save();
+  if(cat!=="Pause")startGps();
+  draw();
+}
+function commit(km){
+  var a=S.active;if(!a)return;
+  var e={id:a.start,cat:a.cat,start:a.start,end:Date.now(),dist:a.maxDist||0};
+  if(a.cat==="Reise")e.km=km;
+  S.entries.push(e);S.active=null;stopGps();save();
+}
+var pending=null;
+function tap(cat){
+  var a=S.active;
+  if(a&&a.cat===cat)return;
+  if(a&&a.cat==="Reise"){askKm(cat);return}
+  if(a)commit();
+  begin(cat);
+}
+function askKm(next){
+  pending=next;
+  var km=Math.round((S.active.km||0)*10)/10;
+  $("ovt").textContent="Aufgezeichnet: "+fkm(S.active.km||0)+" km in "+dur(Date.now()-S.active.start);
+  $("kmi").value=km;
+  $("ov").className="show";
+}
+$("ovc").onclick=function(){$("ov").className="";pending=null};
+$("ovs").onclick=function(){
+  var v=parseFloat(String($("kmi").value).replace(",","."));if(isNaN(v)||v<0)v=0;
+  var n=pending;$("ov").className="";pending=null;
+  commit(v);
+  if(n&&n!=="__stop")begin(n);else draw();
+};
+$("stop").onclick=function(){
+  var a=S.active;if(!a)return;
+  if(a.cat==="Reise"){askKm("__stop");return}
+  commit();draw();
+};
+
+function draw(){
+  var a=S.active,box=$("cats");
+  if(!box.children.length){
+    CATS.forEach(function(c){
+      var b=document.createElement("button");b.className="cat"+(c==="Pause"?" wide":"");b.textContent=c;b.dataset.c=c;
+      b.onclick=function(){tap(c)};box.appendChild(b);
+    });
+  }
+  Array.prototype.forEach.call(box.children,function(b){b.className="cat"+(b.dataset.c==="Pause"?" wide":"")+(a&&a.cat===b.dataset.c?" on":"")});
+  $("stop").disabled=!a;
+  $("lbl").textContent=a?a.cat+" seit "+hm(a.start):"Nicht gestempelt";
+  $("clk").textContent=a?dur(Date.now()-a.start):"00:00:00";
+  $("km").textContent=a&&a.cat==="Reise"?fkm(a.km||0)+" km · "+(gpsMsg||"GPS wird gesucht …"):(a&&a.cat!=="Pause"?(gpsMsg||"GPS wird gesucht …"):"");
+  // totals today
+  var today=dstr(Date.now()),sum={},kmT=0;
+  S.entries.forEach(function(e){if(dstr(e.start)===today){sum[e.cat]=(sum[e.cat]||0)+(e.end-e.start);if(e.km)kmT+=e.km}});
+  if(a)sum[a.cat]=(sum[a.cat]||0)+(Date.now()-a.start);
+  var h="";CATS.forEach(function(c){if(sum[c])h+='<div class="row"><span>'+c+'</span><b>'+dur(sum[c]).slice(0,5)+' h</b></div>'});
+  if(kmT||(a&&a.cat==="Reise"))h+='<div class="row"><span>Gefahren</span><b>'+fkm(kmT+(a&&a.cat==="Reise"?a.km||0:0))+' km</b></div>';
+  $("tot").innerHTML=h||'<span class="st">Noch keine Einträge</span>';
+  var si=spInfo(today);
+  $("spt").textContent=si.ok?"✓ Spesen: Ja":"Spesen: noch nicht erreicht";
+  $("spt").className="sp "+(si.ok?"y":"n");
+  $("spd").innerHTML=(si.w>=28800000?"✓ ":"✗ ")+"Arbeitszeit inkl. Fahrt: "+dur(si.w).slice(0,5)+" von 08:00 h (ohne Pause)<br>"+(si.m>30?"✓ ":"✗ ")+"Max. Entfernung: "+Math.round(si.m)+" km (nötig: über 30 km)";
+  if(document.activeElement!==$("man"))$("man").value=S.manual[today]||"";
+  $("hm").textContent=(S.home.lat===HOME0.lat&&S.home.lon===HOME0.lon?"Heimat: Vechta (ungefähre Standardposition)":"Heimat: eigener Standort "+S.home.lat.toFixed(4)+", "+S.home.lon.toFixed(4));
+  // log
+  var L=S.entries.slice().sort(function(x,y){return y.start-x.start}).slice(0,150),out="",day="";
+  L.forEach(function(e){
+    var d=dstr(e.start);
+    if(d!==day){day=d;var q=d.split("-");out+='<div class="d">'+q[2]+"."+q[1]+"."+q[0]+(spInfo(d).ok?" · Spesen: Ja":" · keine Spesen")+"</div>"}
+    out+='<div class="row"><span><b>'+e.cat+'</b><br><span class="st">'+hm(e.start)+"–"+hm(e.end)+" · "+dur(e.end-e.start).slice(0,5)+" h"+(e.km!=null?" · "+fkm(e.km)+" km":"")+(e.dist?" · max. "+Math.round(e.dist)+" km entfernt":"")+'</span></span><button class="x" data-id="'+e.id+'" aria-label="Löschen">✕</button></div>';
+  });
+  $("log").innerHTML=out||'<p class="st">Noch nichts gestempelt.</p>';
+}
+$("log").onclick=function(ev){
+  var id=ev.target.getAttribute&&ev.target.getAttribute("data-id");if(!id)return;
+  if(ev.target.dataset.sure!=="1"){ev.target.dataset.sure="1";ev.target.textContent="Löschen?";return}
+  S.entries=S.entries.filter(function(e){return String(e.id)!==id});save();draw();
+};
+$("exp").onclick=function(){
+  var t="Datum;Tätigkeit;Beginn;Ende;Dauer (h);Kilometer;Max. Entfernung (km);Spesen\n";
+  S.entries.slice().sort(function(a,b){return a.start-b.start}).forEach(function(e){
+    t+=[dstr(e.start),e.cat,hm(e.start),hm(e.end),dur(e.end-e.start).slice(0,5),e.km!=null?fkm(e.km):"",e.dist?Math.round(e.dist):"",spInfo(dstr(e.start)).ok?"Ja":"Nein"].join(";")+"\n"});
+  var ta=$("csv");ta.style.display="block";ta.value=t;ta.focus();ta.select();
+  try{navigator.clipboard.writeText(t)}catch(e){}
+};
+$("clr").onclick=function(){
+  var b=$("clr");
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Wirklich alles löschen?";return}
+  S.entries=[];S.active=null;stopGps();save();b.dataset.sure="0";b.textContent="Alles löschen";draw();
+};
+
+$("man").oninput=function(){var v=parseFloat(this.value),d=dstr(Date.now());if(isNaN(v)||v<=0)delete S.manual[d];else S.manual[d]=v;save();draw()};
+$("home").onclick=function(){
+  var b=this;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Wirklich: hier ist Heimat?";return}
+  b.dataset.sure="0";b.textContent="Aktuellen Standort als Heimat setzen";
+  if(!navigator.geolocation){$("hm").textContent="GPS nicht verfügbar";return}
+  navigator.geolocation.getCurrentPosition(function(p){S.home={lat:p.coords.latitude,lon:p.coords.longitude};save();draw()},function(){$("hm").textContent="Standort nicht erlaubt"},{enableHighAccuracy:true,timeout:20000});
+};
+$("hr").onclick=function(){S.home={lat:HOME0.lat,lon:HOME0.lon};save();draw()};
+CATS.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;$("ncat").appendChild(o)});
+$("ndate").value=dstr(Date.now());
+$("nadd").onclick=function(){
+  var c=$("ncat").value,d=$("ndate").value,f=$("nfrom").value,t=$("nto").value,m=$("nmsg");
+  if(!d||!f||!t){m.textContent="Bitte Datum, Beginn und Ende angeben.";return}
+  var s=new Date(d+"T"+f).getTime(),e=new Date(d+"T"+t).getTime();
+  if(isNaN(s)||isNaN(e)||e<=s){m.textContent="Das Ende muss nach dem Beginn liegen.";return}
+  var hit=false;
+  S.entries.forEach(function(x){if(s<x.end&&e>x.start)hit=true});
+  if(S.active&&s<Date.now()&&e>S.active.start)hit=true;
+  if(hit){m.textContent="Die Zeit überschneidet sich mit einem vorhandenen Eintrag.";return}
+  var en={id:s,cat:c,start:s,end:e};
+  if(c==="Reise"){var k=parseFloat(String($("nkm").value).replace(",","."));en.km=isNaN(k)||k<0?0:k}
+  var dv=parseFloat($("ndist").value);if(!isNaN(dv)&&dv>0)en.dist=dv;
+  S.entries.push(en);save();
+  $("nfrom").value="";$("nto").value="";$("nkm").value="";$("ndist").value="";
+  m.textContent="Gespeichert: "+c+", "+f+"–"+t+" Uhr";
+  draw();
+};
+load();draw();
+if(S.active&&S.active.cat!=="Pause")startGps();
+setInterval(function(){if(S.active)draw()},1000);
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>

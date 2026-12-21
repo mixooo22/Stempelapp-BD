@@ -1,0 +1,27 @@
+STEMPELAPP - Installation (einmalig, ca. 5 Minuten, am besten am PC)
+
+Inhalt dieses Ordners: index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png
+Alle Dateien muessen im selben Ordner bleiben.
+
+SCHRITT 1: Ordner ins Internet stellen (kostenlos)
+Variante A - Netlify (am einfachsten):
+  1. Zip entpacken.
+  2. Auf app.netlify.com/drop gehen (Konto kostenlos anlegen).
+  3. Den entpackten Ordner "stempelapp" in das Feld ziehen.
+  4. Netlify zeigt einen Link wie https://xyz.netlify.app an.
+Variante B - GitHub Pages:
+  1. Auf github.com ein Konto und ein neues Repository anlegen.
+  2. Alle Dateien hochladen ("Add file" > "Upload files").
+  3. Settings > Pages > Branch "main" waehlen und speichern.
+  4. Link: https://BENUTZERNAME.github.io/REPOSITORY/
+
+SCHRITT 2: Auf dem Handy installieren
+  iPhone (Safari): Link oeffnen > Teilen-Symbol > "Zum Home-Bildschirm".
+  Android (Chrome): Link oeffnen > Menue (drei Punkte) > "App installieren".
+  Danach einmal mit Internet oeffnen. Ab dann startet die App auch ohne Empfang.
+
+WICHTIG
+  - Immer die App vom Startbildschirm oeffnen, nicht zusaetzlich im Browser,
+    sonst sind es getrennte Speicher.
+  - Die Stempelzeiten liegen nur auf dem Handy. Regelmaessig "CSV kopieren" nutzen.
+  - Wenn die App spaeter geaendert wird, in sw.js den Namen 'stempelapp-v1' hochzaehlen.
